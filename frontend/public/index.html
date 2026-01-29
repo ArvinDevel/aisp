@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AISP - AI Standardized Patient</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .header h1 {
+            color: #333;
+            margin: 0;
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+        .header p {
+            color: #666;
+            font-size: 1.2rem;
+            margin: 10px 0 0 0;
+        }
+        .status {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 10px 0;
+            padding: 10px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .status-item:last-child {
+            border-bottom: none;
+        }
+        .status-label {
+            font-weight: 600;
+            color: #333;
+        }
+        .status-value {
+            color: #666;
+        }
+        .online {
+            color: #10b981;
+            font-weight: 600;
+        }
+        .offline {
+            color: #ef4444;
+            font-weight: 600;
+        }
+        .demo-section {
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .demo-button {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 1rem;
+            cursor: pointer;
+            margin: 10px;
+        }
+        .demo-button:hover {
+            background: #2563eb;
+        }
+        .loading {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            font-size: 18px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏥 AISP - AI Standardized Patient</h1>
+            <p>医患对话培训系统 - Medical Training System</p>
+        </div>
+        
+        <div class="status">
+            <h2>🔍 System Status</h2>
+            <div class="status-item">
+                <span class="status-label">AI Service (Python):</span>
+                <span class="status-value" id="ai-status">Checking...</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">Backend API (Node.js):</span>
+                <span class="status-value" id="backend-status">Checking...</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">Frontend:</span>
+                <span class="status-value" id="frontend-status">✅ Running (Port 5174)</span>
+            </div>
+        </div>
+        
+        <div class="demo-section">
+            <h2>🚀 Quick Access</h2>
+            <p>Click below to test the AI medical training system:</p>
+            <button class="demo-button" onclick="checkServices()">🔄 Check Services</button>
+            <button class="demo-button" onclick="window.open('http://localhost:8000/docs', '_blank')">📚 API Documentation</button>
+            <button class="demo-button" onclick="window.open('http://localhost:3001/health', '_blank')">🔍 Backend Health</button>
+        </div>
+    </div>
+
+    <div id="loading" class="loading">Initializing AISP System...</div>
+
+    <script>
+        async function checkServices() {
+            document.getElementById('loading').style.display = 'block';
+            
+            try {
+                const aiResponse = await fetch('http://localhost:8000/api/v1/health');
+                const aiData = await aiResponse.json();
+                document.getElementById('ai-status').innerHTML = `<span class="online">✅ Online (${aiData.version})</span>`;
+            } catch (error) {
+                document.getElementById('ai-status').innerHTML = `<span class="offline">❌ Offline</span>`;
+            }
+
+            try {
+                const backendResponse = await fetch('http://localhost:3001/health');
+                const backendData = await backendResponse.json();
+                document.getElementById('backend-status').innerHTML = `<span class="online">✅ Online (${backendData.version})</span>`;
+            } catch (error) {
+                document.getElementById('backend-status').innerHTML = `<span class="offline">❌ Offline</span>`;
+            }
+
+            document.getElementById('frontend-status').innerHTML = `<span class="online">✅ Running (Port 5174)</span>`;
+            
+            document.getElementById('loading').style.display = 'none';
+        }
+
+        // Auto-check services on load
+        checkServices();
+        setInterval(checkServices, 30000);
+    </script>
+</body>
+</html>
